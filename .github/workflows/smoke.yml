@@ -1,0 +1,28 @@
+name: Smoke
+
+# The fast tier, on every push to a working branch: Linux and the newest runtime only. ci.yml runs
+# the rest on the pull request.
+on:
+  push:
+    branches-ignore: [main, master]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    uses: Hawkynt/RepositoryTemplate/.github/workflows/dotnet-smoke.yml@v1
+    with:
+      solution: tests/Netz.Tests/Netz.Tests.csproj
+      dotnet-version: '11.0.x'
+      stamp-version: false
+
+  readme:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Hawkynt/RepositoryTemplate/repo-readme@v1
+        with:
+          license: GPL-3.0-or-later

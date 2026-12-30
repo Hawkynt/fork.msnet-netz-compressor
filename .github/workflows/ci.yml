@@ -1,0 +1,43 @@
+name: CI
+
+# The gate for a pull request: every runtime from .NET Core 3.1 to .NET 11, on Linux and Windows.
+on:
+  pull_request:
+    branches: [main, master]
+  push:
+    branches: [main, master]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: Hawkynt/RepositoryTemplate/.github/workflows/dotnet-ci.yml@v1
+    with:
+      # Not the solution in the root: that is the original of 2004, which current SDKs cannot build.
+      solution: tests/Netz.Tests/Netz.Tests.csproj
+      # Every version, because the tests start the packed programs on each; a missing one is skipped.
+      dotnet-version: |
+        3.1.x
+        5.0.x
+        6.0.x
+        7.0.x
+        8.0.x
+        9.0.x
+        10.0.x
+        11.0.x
+      os-matrix: '["ubuntu-latest","windows-latest"]'
+      stamp-version: false
+      package-readme: false
+      coverage: false
+
+  # Its own job, because the shared workflow only knows the LGPL.
+  readme:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Hawkynt/RepositoryTemplate/repo-readme@v1
+        with:
+          license: GPL-3.0-or-later
