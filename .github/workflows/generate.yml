@@ -1,0 +1,34 @@
+name: Generate
+
+# Renders the README hero card from the README and commits it to the working branch when it changed.
+on:
+  push:
+    branches-ignore: [main, master]
+  workflow_dispatch: {}
+
+permissions:
+  actions: write
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: generate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  hero:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: Hawkynt/RepositoryTemplate/repo-hero@v1
+        with:
+          language: 'C#'
+      - uses: Hawkynt/RepositoryTemplate/commit-generated-file@v1
+        with:
+          file: docs/hero.svg
+          message: '* docs: regenerate the README hero card'
+          dispatch: smoke.yml

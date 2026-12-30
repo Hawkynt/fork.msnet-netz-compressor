@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>netz</AssemblyName>
+    <RootNamespace>Netz.Packer</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- .NET Core 3.1 has another bundle format, which later hosts refuse -->
+    <Host31Version>3.1.32</Host31Version>
+    <HostVersion>$(BundledNETCoreAppPackageVersion)</HostVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../Netz.Starter/Crc32.cs" />
+    <InternalsVisibleTo Include="Netz.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- prototype: the bundler (MIT) of the SDK that builds the tool -->
+    <Reference Include="$(NetCoreRoot)/sdk/$(NETCoreSdkVersion)/Microsoft.NET.HostModel.dll" />
+    <PackageDownload Include="Microsoft.NETCore.App.Host.linux-x64" Version="[$(HostVersion)];[$(Host31Version)]" />
+    <PackageDownload Include="Microsoft.NETCore.App.Host.win-x64" Version="[$(HostVersion)];[$(Host31Version)]" />
+    <ProjectReference Include="../Netz.Starter/Netz.Starter.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="../Netz.Starter/bin/$(Configuration)/netcoreapp3.1/netz.starter.dll" Link="starter/netz.starter.dll" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(NuGetPackageRoot)microsoft.netcore.app.host.linux-x64/$(HostVersion)/runtimes/linux-x64/native/apphost" Link="hosts/linux-x64/apphost" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(NuGetPackageRoot)microsoft.netcore.app.host.linux-x64/$(Host31Version)/runtimes/linux-x64/native/apphost" Link="hosts/linux-x64/3.1/apphost" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(NuGetPackageRoot)microsoft.netcore.app.host.win-x64/$(HostVersion)/runtimes/win-x64/native/apphost.exe" Link="hosts/win-x64/apphost.exe" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(NuGetPackageRoot)microsoft.netcore.app.host.win-x64/$(Host31Version)/runtimes/win-x64/native/apphost.exe" Link="hosts/win-x64/3.1/apphost.exe" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
